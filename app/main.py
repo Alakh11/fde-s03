@@ -11,7 +11,7 @@ L3 tasks: see ASSIGNMENT.md.
 
 from __future__ import annotations
 
-import asyncio  # noqa: F401  (you'll need asyncio.timeout)
+import asyncio
 import os
 import time  # noqa: F401  (L3)
 import uuid  # noqa: F401  (L3)
@@ -33,19 +33,16 @@ app = FastAPI(title="Example Bank complaint triage", version="0.1.0")
 
 @app.get("/healthz")
 def healthz() -> dict:
-    # TODO (L2.1)
-    raise NotImplementedError("L2.1")
+    return {"status": "ok"}
 
 
 @app.post("/triage", response_model=TriageResult)
 async def triage(complaint: Complaint, request: Request) -> TriageResult:
-    # TODO (L2.2): the pattern (fill it in and remove the raise):
-    #   try:
-    #       async with asyncio.timeout(TIMEOUT_S):
-    #           raw = await llm.complete(complaint.id, complaint.text)
-    #       result = parse_triage(raw)
-    #   except TimeoutError:
-    #       result = human_review("model timed out")
-    #   return result
+    try:
+        async with asyncio.timeout(TIMEOUT_S):
+            raw = await llm.complete(complaint.id, complaint.text)
+        result = parse_triage(raw)
+    except TimeoutError:
+        result = human_review("model timed out")
     # TODO (L3.4): set request.state.log = {...} before returning. See ASSIGNMENT.md.
-    raise NotImplementedError("L2.2")
+    return result
